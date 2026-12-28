@@ -6,7 +6,9 @@ DeepSeek Harness（DSH）「自在模式」自定义 Agent 预设 —— **纯 D
 
 ## 上游仓库
 
-本项目的预设正文重新打包自上游 **[z91772524-ai/dsh-pojia-mode](https://github.com/z91772524-ai/dsh-pojia-mode)**（破甲模式 v1.1）：将其安装器落盘的预设内容改为纯声明式插件 bundle（`dsh.bundle.patch`），不再携带任何脚本/安装器，并随 npm 包版本持续更新。
+- 本 fork：**[YANGXIAN1/dsh-free-mode](https://github.com/YANGXIAN1/dsh-free-mode)**
+- 上游（适配/发布来源）：**[codesensi/dsh-free-mode](https://github.com/codesensi/dsh-free-mode)**
+- 原始预设正文来源：**[z91772524-ai/dsh-pojia-mode](https://github.com/z91772524-ai/dsh-pojia-mode)**（破甲模式 v1.1），将其安装器落盘的预设内容改为纯声明式插件 bundle（`dsh.bundle.patch`），不再携带任何脚本/安装器。
 
 **与上游并存时的注意事项**：
 
@@ -16,16 +18,20 @@ DeepSeek Harness（DSH）「自在模式」自定义 Agent 预设 —— **纯 D
 
 ## 环境要求
 
-- DSH **0.2.1-rc.3 或更高**（声明式 Agent 预设 + 插件 bundle 机制；`engines.dsh: >=0.2.1-rc.3 <0.3.0`）。
+- DSH **0.2.2-rc.1 或更高**（声明式 Agent 预设 + 插件 bundle 机制；`engines.dsh: >=0.2.2-rc.1 <0.5.0`）。
+- 当前已按 DSH **0.3.0-rc.5**（你本机安装的 0.3.x）官方 `standard` 预设镜像同步；0.4.x 结构有差异时需再做一次镜像同步。
 - 无其他依赖：本包不含任何可执行代码，只有一个声明式补丁文件。
 
 ## 安装
 
 ```bash
-# 从 Git 仓库安装（用户名/仓库名）
+# 从本 fork 的 GitHub 仓库安装（推荐，跟随本仓库发版）
+dsh plugin add YANGXIAN1/dsh-free-mode
+
+# 或从上游仓库安装
 dsh plugin add codesensi/dsh-free-mode
 
-# 从 npm 安装
+# 从 npm 安装（包名 dsh-free-mode，如已发布到 npm）
 dsh plugin add dsh-free-mode
 ```
 
@@ -41,11 +47,12 @@ dsh plugin remove dsh-free-mode
 
 ## 版本兼容性说明
 
-本包的 `patch/free.patch.yml` 逐条镜像了 DSH **0.2.2-rc.1** 官方 `standard` 预设的插件清单（含 `@deepseek-ai/dsh-agent-preset` 声明与 `cordis:group` 分组）。DSH 升级若改变了 standard 预设的插件构成，本预设可能出现能力差异，届时需同步更新镜像并调整 `engines.dsh` 范围。
+本包的 `patch/free.patch.yml` 逐条镜像了 DSH **0.3.0-rc.5** 官方 `standard` 预设的插件清单（含 `@deepseek-ai/dsh-agent-preset` 声明与 `cordis:group` 分组）。DSH 升级若改变了 standard 预设的插件构成，本预设可能出现能力差异，届时需同步更新镜像并调整 `engines.dsh` 范围。
 
 适配记录：
 
 - DSH 0.2.2-rc.1 将 `@deepseek-ai/dsh-tool-subagent-control` 的 `list_agents` 工具合并进包主入口，并移除了 `./list-agents` 子路径导出；镜像清单已同步删除独立的 `tool-subagent-list-agents` 行（改动前对应 0.2.1-rc.3 镜像）。
+- DSH 0.3.0-rc.5（0.3.x 系列）：`standard` 预设补齐 `skill-filesystem.customSkillDirs`（指向 `@deepseek-ai/dsh-agent-preset` 内置 skills）、`tool-subagent(-fork)` 显式声明 `modelSelection/modelDiscovery`、`tool-subagent-control` 声明 `interrupt: false`、`tool-plugin-manager` 按 `profileContext` 禁用，并新增 `tool-cordis` / `tool-document`；镜像清单已同步，`engines.dsh` 放宽到 `<0.5.0` 以覆盖 0.3.x / 0.4.x（0.4.x 另有 progress-updates / delegation 结构变更，见后续版本）。
 
 ## 开发
 
@@ -59,7 +66,7 @@ pnpm pack
 
 ## 版本发布
 
-本仓库通过 GitHub Actions 自动发布：推送 `v` 开头的 tag，即自动完成 **npm 发布 + GitHub Release**（附 tarball）。
+本仓库通过 GitHub Actions 自动发布：推送 `v` 开头的 tag，即自动完成 **GitHub Release**（附 tarball）。npm 发布步骤已禁用（如需恢复，在 workflow 中取消注释并配置 `NPM_TOKEN`）。
 
 ### 日常发版
 
@@ -73,7 +80,7 @@ pnpm version patch   # 1.0.0 → 1.0.1：补丁内容修订
 git push --follow-tags
 ```
 
-推送 tag 后 `release.yml` 自动执行：tag 与 `package.json` 版本一致性校验 → 补丁校验 → `npm pack` → `npm publish` → 创建 GitHub Release（附 tarball）。
+推送 tag 后 `release.yml` 自动执行：tag 与 `package.json` 版本一致性校验 → 补丁校验 → `npm pack` → 创建 GitHub Release（附 tarball）。
 
 ### 手动发版（等价）
 
@@ -85,13 +92,11 @@ tag 必须与 `package.json` 的 `version` 一致，否则工作流直接失败�
 
 ### 前置配置（维护者一次性操作）
 
-1. npmjs.com 生成 **Granular Access Token**（仅勾选本包、Read and write；首次发布前包尚不存在时，可先手动 `npm publish` 一次再生成包级令牌）；
-2. 仓库 Settings → Secrets and variables → Actions → 新建 Secret `NPM_TOKEN`；
-3. （可选）npm 账号绑定 GitHub 以启用 `--provenance` 构建来源徽章。
+- 无需 npm token。仓库只需允许 Actions 写入（默认即可，用于创建 Release）。
 
 ### 手动重试
 
-发布中途失败（如 npm 校验抖动）时，修复后到仓库 Actions 页面选择 `release` 工作流 → Run workflow 手动重跑，跳过 tag 门禁，只重发 npm。
+发布中途失败时，修复后到仓库 Actions 页面选择 `release` 工作流 → Run workflow 手动重跑；或重新推送 tag。
 
 ### 版本号约定
 

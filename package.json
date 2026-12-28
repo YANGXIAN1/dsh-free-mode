@@ -1,6 +1,6 @@
 {
   "name": "dsh-free-mode",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "DeepSeek Harness「自在模式」自定义 Agent 预设（dsh 插件包，声明式 bundle）",
   "license": "MIT",
   "type": "module",
@@ -15,7 +15,7 @@
     "preset"
   ],
   "engines": {
-    "dsh": ">=0.2.1-rc.3 <0.3.0"
+    "dsh": ">=0.2.2-rc.1 <0.5.0"
   },
   "dsh": {
     "bundle": {
@@ -28,6 +28,6 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/codesensi/dsh-free-mode.git"
+    "url": "git+https://github.com/YANGXIAN1/dsh-free-mode.git"
   }
 }

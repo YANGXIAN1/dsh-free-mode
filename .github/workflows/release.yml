@@ -47,16 +47,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Write-Host "OK  $(Get-ChildItem dist/*.tgz).Name"
 
-      - name: 发布到 npm
-        shell: pwsh
-        run: |
-          # PowerShell 不展开通配符，必须先解析出真实路径再传给 npm
-          # （否则 npm 把 "dist/*.tgz" 当 git spec 解析，报 Permission denied）
-          $tgz = Get-ChildItem dist -Filter *.tgz | Select-Object -First 1
-          if (-not $tgz) { Write-Host "FAIL 未找到 tarball"; exit 1 }
-          npm publish $tgz.FullName --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # npm 发布已按仓库维护者要求禁用（仅发布 GitHub Release + tgz）
+      # - name: 发布到 npm
+      #   shell: pwsh
+      #   run: |
+      #     $tgz = Get-ChildItem dist -Filter *.tgz | Select-Object -First 1
+      #     if (-not $tgz) { Write-Host "FAIL 未找到 tarball"; exit 1 }
+      #     npm publish $tgz.FullName --access public --provenance
+      #   env:
+      #     NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: 读取 tag 附言作为 Release 正文
         if: startsWith(github.ref, 'refs/tags/')

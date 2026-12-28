@@ -29,14 +29,14 @@ NEEDLES = [
     ('自检口令', '已自在｜目标 DSH｜自在模式 v4'),
 ]
 
-# dsh 0.2.1-rc.3 官方 standard 预设的顶层插件镜像清单（含顺序）。
+# dsh 0.3.0-rc.5 官方 standard 预设的顶层插件镜像清单（含顺序）。
 EXPECTED_PLUGIN_IDS = [
     'persona', 'agent-instructions', 'time-context',
     'tool-bash', 'tool-pwsh', 'tool-fs', 'tool-fs-search',
     'tool-jobs', 'tool-schedule', 'skill-filesystem', 'tool-skill',
     'command-goal', 'tool-goal', 'planning', 'compaction', 'delegation',
-    'tool-ask-user', 'tool-todo', 'tool-web', 'present',
-    'tool-plugin-manager', 'tool-plugin-market',
+    'tool-ask-user', 'tool-todo', 'tool-web', 'tool-cordis', 'present',
+    'tool-document', 'tool-plugin-manager', 'tool-plugin-market',
 ]
 
 DEFAULT_PATCH = Path(__file__).resolve().parent.parent / 'patch' / 'free.patch.yml'
