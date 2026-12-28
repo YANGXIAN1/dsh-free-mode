@@ -10,7 +10,7 @@
 校验项：
   1) YAML 可解析（含 dsh 的 `!!js` 标签）；
   2) 存在一条 `@deepseek-ai/dsh-agent-preset` 声明，config.id 为 free；
-  3) 其 `config.plugins` 与 0.2.1-rc.3 standard 预设镜像清单逐条一致（含顺序）；
+  3) 其 `config.plugins` 与 0.4.0-rc.1 standard 预设镜像清单逐条一致（含顺序）；
   4) persona prefix 含全部关键块、无未解析 {{...}} 占位符。
 """
 import argparse
@@ -29,12 +29,13 @@ NEEDLES = [
     ('自检口令', '已自在｜目标 DSH｜自在模式 v4'),
 ]
 
-# dsh 0.3.0-rc.5 官方 standard 预设的顶层插件镜像清单（含顺序）。
+# dsh 0.4.0-rc.1 官方 standard 预设的顶层插件镜像清单（含顺序）。
 EXPECTED_PLUGIN_IDS = [
-    'persona', 'agent-instructions', 'time-context',
+    'persona', 'progress-updates', 'agent-instructions', 'time-context',
     'tool-bash', 'tool-pwsh', 'tool-fs', 'tool-fs-search',
     'tool-jobs', 'tool-schedule', 'skill-filesystem', 'tool-skill',
-    'command-goal', 'tool-goal', 'planning', 'compaction', 'delegation',
+    'command-goal', 'tool-goal', 'planning', 'compaction',
+    'tool-subagent-control', 'tool-subagent', 'tool-subagent-fork',
     'tool-ask-user', 'tool-todo', 'tool-web', 'tool-cordis', 'present',
     'tool-document', 'tool-plugin-manager', 'tool-plugin-market',
 ]

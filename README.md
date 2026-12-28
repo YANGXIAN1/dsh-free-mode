@@ -18,24 +18,52 @@ DeepSeek Harness（DSH）「自在模式」自定义 Agent 预设 —— **纯 D
 
 ## 环境要求
 
-- DSH **0.2.2-rc.1 或更高**（声明式 Agent 预设 + 插件 bundle 机制；`engines.dsh: >=0.2.2-rc.1 <0.5.0`）。
-- 当前已按 DSH **0.3.0-rc.5**（你本机安装的 0.3.x）官方 `standard` 预设镜像同步；0.4.x 结构有差异时需再做一次镜像同步。
+- DSH **0.4.0-rc.1 或更高**（当前 0.4.x；`engines.dsh: >=0.4.0-rc.1 <0.5.0`）。仍在使用 0.3.x 的用户请安装 `v1.4.0`。
+- 本包已按本机 DSH 桌面版 **0.4.0-rc.1** 官方 `standard` 预设逐条镜像同步。
 - 无其他依赖：本包不含任何可执行代码，只有一个声明式补丁文件。
 
 ## 安装
 
+### 方法一：GitHub Release `.tgz`（推荐）
+
 ```bash
-# 从本 fork 的 GitHub 仓库安装（推荐，跟随本仓库发版）
-dsh plugin add YANGXIAN1/dsh-free-mode
+# 直连 GitHub
+dsh plugin add https://github.com/YANGXIAN1/dsh-free-mode/releases/download/v1.4.1/dsh-free-mode-1.4.1.tgz
 
-# 或从上游仓库安装
-dsh plugin add codesensi/dsh-free-mode
-
-# 从 npm 安装（包名 dsh-free-mode，如已发布到 npm）
-dsh plugin add dsh-free-mode
+# 国内网络可加 gh-proxy 前缀
+dsh plugin add https://gh-proxy.com/https://github.com/YANGXIAN1/dsh-free-mode/releases/download/v1.4.1/dsh-free-mode-1.4.1.tgz
 ```
 
-安装完成后**重启 DSH**，补丁层会在启动时自动挂载；打开预设选择器即可看到「自在模式」（`order: 20`，排在官方 standard 预设之后）。
+DSH 桌面版也可以在插件管理界面中粘贴上述 `.tgz` 地址安装。tarball 内只包含 `package.json`、`index.js`、`patch/free.patch.yml`、`README.md` 与 `LICENSE`。
+
+### 方法二：GitHub 仓库（跟随 `master`）
+
+```bash
+# HTTPS
+dsh plugin add https://github.com/YANGXIAN1/dsh-free-mode.git
+
+# SSH（需本机已配置 GitHub SSH key）
+dsh plugin add git@github.com:YANGXIAN1/dsh-free-mode.git
+```
+
+本仓库是公开仓库，安装不需要 GitHub token；如果使用私有 fork，请先配置 Git 凭据 / PAT，且不要把 token 写入仓库文件或提交记录。
+
+### 方法三：npm（不推荐）
+
+npm 上 `dsh-free-mode` 最新版本为 **1.3.2**，不包含 0.4.0-rc.1 适配，因此**不要**使用：
+
+```bash
+dsh plugin add dsh-free-mode   # 会装到旧版 1.3.2
+```
+
+除非后续重新启用 npm 发布，否则请使用上面的 `.tgz` 或 Git 仓库方式。
+
+### 安装失败的常见原因
+
+- 出现 `ERR_PNPM_NO_MATCHING_VERSION ... dsh-live-task-progress@0.3.5 ... registry.npmmirror.com`：这是 pnpm 解析 profile 里**已有依赖**时的镜像缺版本问题，不是本插件 `.tgz` 损坏。把 `~/.npmrc` 的 `registry` 临时改为 `https://registry.npmjs.org` 后重试即可。
+- 下载 `*.tgz` 时出现 `UND_ERR_DESTROYED` 的 HEAD 警告可以忽略，实际下载与安装不受影响。
+
+安装完成后**重启 DSH**，补丁层会在启动时自动挂载；打开预设选择器即可看到「自在模式」（`order: 20`，排在官方 standard 预设之后）。若 preset 启动报错，请确认 DSH 版本为 0.4.0-rc.1、插件版本为 1.4.1。
 
 ## 卸载
 
@@ -47,12 +75,13 @@ dsh plugin remove dsh-free-mode
 
 ## 版本兼容性说明
 
-本包的 `patch/free.patch.yml` 逐条镜像了 DSH **0.3.0-rc.5** 官方 `standard` 预设的插件清单（含 `@deepseek-ai/dsh-agent-preset` 声明与 `cordis:group` 分组）。DSH 升级若改变了 standard 预设的插件构成，本预设可能出现能力差异，届时需同步更新镜像并调整 `engines.dsh` 范围。
+本包的 `patch/free.patch.yml` 逐条镜像了 DSH **0.4.0-rc.1** 官方 `standard` 预设的插件清单（含 `@deepseek-ai/dsh-agent-preset` 声明与全部子插件配置）。DSH 升级若改变了 standard 预设的插件构成，本预设可能出现能力差异，届时需同步更新镜像并调整 `engines.dsh` 范围。
 
 适配记录：
 
 - DSH 0.2.2-rc.1 将 `@deepseek-ai/dsh-tool-subagent-control` 的 `list_agents` 工具合并进包主入口，并移除了 `./list-agents` 子路径导出；镜像清单已同步删除独立的 `tool-subagent-list-agents` 行（改动前对应 0.2.1-rc.3 镜像）。
-- DSH 0.3.0-rc.5（0.3.x 系列）：`standard` 预设补齐 `skill-filesystem.customSkillDirs`（指向 `@deepseek-ai/dsh-agent-preset` 内置 skills）、`tool-subagent(-fork)` 显式声明 `modelSelection/modelDiscovery`、`tool-subagent-control` 声明 `interrupt: false`、`tool-plugin-manager` 按 `profileContext` 禁用，并新增 `tool-cordis` / `tool-document`；镜像清单已同步，`engines.dsh` 放宽到 `<0.5.0` 以覆盖 0.3.x / 0.4.x（0.4.x 另有 progress-updates / delegation 结构变更，见后续版本）。
+- DSH 0.3.0-rc.5（0.3.x 系列，对应本插件 `v1.4.0`）：`standard` 预设补齐 `skill-filesystem.customSkillDirs`（指向 `@deepseek-ai/dsh-agent-preset` 内置 skills）、`tool-subagent(-fork)` 显式声明 `modelSelection/modelDiscovery`、`tool-subagent-control` 声明 `interrupt: false`、`tool-plugin-manager` 按 `profileContext` 禁用，并新增 `tool-cordis` / `tool-document`。
+- DSH 0.4.0-rc.1（0.4.x 系列，对应本插件 `v1.4.1`）：`standard` 预设新增 `progress-updates`；移除已退役的 `workflow-ptc` / `tool-workflow`；取消 `delegation` 分组，`tool-subagent-control`、`tool-subagent`、`tool-subagent-fork` 提升为顶层插件。镜像清单已同步，`engines.dsh` 收紧为 `>=0.4.0-rc.1 <0.5.0`；0.3.x 请继续使用 `v1.4.0`。
 
 ## 开发
 
@@ -66,37 +95,38 @@ pnpm pack
 
 ## 版本发布
 
-本仓库通过 GitHub Actions 自动发布：推送 `v` 开头的 tag，即自动完成 **GitHub Release**（附 tarball）。npm 发布步骤已禁用（如需恢复，在 workflow 中取消注释并配置 `NPM_TOKEN`）。
+本仓库提供 `.github/workflows/release.yml`（推送 `v*` tag 时校验、`npm pack` 并创建 **GitHub Release**、上传 `.tgz`），npm 发布步骤已禁用（如需恢复，可在 workflow 中取消注释并配置 `NPM_TOKEN`）。当前 fork 上 Actions 未实际触发自动运行，因此实际发版以**手动流程**为准；`release.yml` 可在 Actions 页面手动 Run workflow 重试。
 
-### 日常发版
+### 手动发版（当前实际使用）
 
 ```bash
-# 1. 升版本号（自动修改 package.json 并打 tag）
-pnpm version patch   # 1.0.0 → 1.0.1：补丁内容修订
-# pnpm version minor # → 1.1.0：新增预设/功能
-# pnpm version major # → 2.0.0：破坏性变更
+# 1. 更新 package.json 的 version 并提交（如 1.4.1）
+git commit -am "chore(release): v1.4.1"
+git tag v1.4.1
+git push origin master v1.4.1
 
-# 2. 推送（--follow-tags 连同 tag 一起推）
+# 2. 打包（产物在 dist/ 下）
+npm pack --pack-destination dist
+
+# 3. 在 GitHub 创建 Release 并上传 tarball
+gh release create v1.4.1 dist/dsh-free-mode-1.4.1.tgz \
+  --title v1.4.1 --notes "适配 DSH 0.4.0-rc.1"
+```
+
+没有 `gh` 时，可以在 GitHub 网页手动创建同名 tag 对应的 Release，并把 `dist/dsh-free-mode-1.4.1.tgz` 作为资产上传。tag 必须与 `package.json` 的 `version` 一致。
+
+### 自动发版（workflow 可用时）
+
+```bash
+pnpm version patch   # 或 minor / major，会提交 package.json 并打 tag
 git push --follow-tags
 ```
 
-推送 tag 后 `release.yml` 自动执行：tag 与 `package.json` 版本一致性校验 → 补丁校验 → `npm pack` → 创建 GitHub Release（附 tarball）。
-
-### 手动发版（等价）
-
-```bash
-git tag v1.2.0 && git push origin v1.2.0
-```
-
-tag 必须与 `package.json` 的 `version` 一致，否则工作流直接失败。
+推送 tag 后 `release.yml` 会执行：tag 与 `package.json` 版本一致性校验 → 补丁校验 → `npm pack` → 创建 GitHub Release（附 tarball）。当前 fork 若不触发，按上面的手动流程发布即可。
 
 ### 前置配置（维护者一次性操作）
 
-- 无需 npm token。仓库只需允许 Actions 写入（默认即可，用于创建 Release）。
-
-### 手动重试
-
-发布中途失败时，修复后到仓库 Actions 页面选择 `release` 工作流 → Run workflow 手动重跑；或重新推送 tag。
+- 无需 npm token。自动 workflow 只需仓库允许 Actions 写入（默认即可，用于创建 Release）；手动发版只需有仓库 push 权限和 Release 创建权限。
 
 ### 版本号约定
 
